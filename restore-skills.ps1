@@ -1,7 +1,7 @@
 # ==============================================================================
 # AI AGENTS SKILLS VAULT - 1-CLICK DISASTER RECOVERY RESTORATION SCRIPT
 # ==============================================================================
-# Restores all 950+ AI agent skills, rules, MCP configs, and design systems
+# Restores all 1,966+ AI agent skills, rules, MCP configs, and design systems
 # across Antigravity, Claude Code, Cursor, Codex, and .agents in 1 single shot.
 # ==============================================================================
 
@@ -91,5 +91,5 @@ if (Test-Path $mcpSrc) {
 }
 
 Write-Host "`n========================================================" -ForegroundColor Green
-Write-Host " RESTORATION COMPLETE! All 950+ skills are online!" -ForegroundColor Green
+Write-Host " RESTORATION COMPLETE! All 1,966+ skills are online!" -ForegroundColor Green
 Write-Host "========================================================`n" -ForegroundColor Green

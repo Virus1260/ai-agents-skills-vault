@@ -1,6 +1,6 @@
 # AI Monitoring - Sentry Node.js SDK
 
-> Minimum SDK: `@sentry/node` >=10.53.0. OpenAI, Anthropic, LangChain, LangGraph, Google GenAI, Vercel AI SDK auto-instrument.
+> Minimum SDK: `@sentry/node` >=10.61.0 (Gen AI span streaming is on by default at this version). OpenAI, Anthropic, LangChain, LangGraph, Google GenAI, Vercel AI SDK auto-instrument and are available since 10.53.0.
 
 ## Prerequisites
 
@@ -10,8 +10,12 @@ Tracing must be enabled - AI spans require an active trace:
 Sentry.init({
   dsn: "...",
   tracesSampleRate: 1.0,
-  streamGenAiSpans: true,
-  sendDefaultPii: true,
+  dataCollection: {
+    // To disable sending user data and HTTP bodies, uncomment the lines below. For more info visit:
+    // https://docs.sentry.io/platforms/javascript/guides/node/configuration/options/#dataCollection
+    // userInfo: false,
+    // httpBodies: [],
+  },
 });
 ```
 
@@ -30,13 +34,13 @@ Sentry.init({
 
 ## PII Control
 
-| `sendDefaultPii` | `recordInputs` | Prompts captured? |
+| `dataCollection.genAI` | `recordInputs` | Prompts captured? |
 |-------------------|-----------------|-------------------|
-| `false` (default) | `true` | No |
-| `true` | `true` (default) | Yes |
-| `true` | `false` | No |
+| default on | `true` (default) | Yes |
+| `{ inputs: false }` | `true` | No |
+| default on | `false` | No |
 
-Set `sendDefaultPii: true` in `Sentry.init()` to let supported integrations default `recordInputs`/`recordOutputs` to `true`. Use integration-level options to opt out or override specific integrations.
+With `dataCollection`, genAI input/output capture is **on by default**. Supported integrations default `recordInputs`/`recordOutputs` to `true` (governed by `dataCollection.genAI`). To disable it, set `dataCollection: { genAI: { inputs: false, outputs: false } }`. Use integration-level options to opt out or override specific integrations.
 
 ## Configuration Examples
 
@@ -48,8 +52,12 @@ import * as Sentry from "@sentry/node";
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
   tracesSampleRate: 1.0,
-  streamGenAiSpans: true,
-  sendDefaultPii: true, // required to capture prompts/outputs
+  dataCollection: {
+    // To disable sending user data and HTTP bodies, uncomment the lines below. For more info visit:
+    // https://docs.sentry.io/platforms/javascript/guides/node/configuration/options/#dataCollection
+    // userInfo: false,
+    // httpBodies: [],
+  },
 });
 // OpenAI, Anthropic, LangChain, LangGraph, Google GenAI activate automatically
 ```
@@ -60,8 +68,12 @@ Sentry.init({
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
   tracesSampleRate: 1.0,
-  streamGenAiSpans: true,
-  sendDefaultPii: true,
+  dataCollection: {
+    // To disable sending user data and HTTP bodies, uncomment the lines below. For more info visit:
+    // https://docs.sentry.io/platforms/javascript/guides/node/configuration/options/#dataCollection
+    // userInfo: false,
+    // httpBodies: [],
+  },
   integrations: [
     Sentry.openAIIntegration(),
     Sentry.vercelAIIntegration(),
@@ -158,7 +170,7 @@ await Sentry.startSpan({
 |-----------|------|
 | `gen_ai.request.reasoning_effort` | string |
 
-### Content attributes (PII-gated — only when `sendDefaultPii: true` + `recordInputs/recordOutputs: true`)
+### Content attributes (captured by default; gated by `dataCollection.genAI` + `recordInputs/recordOutputs`)
 
 | Attribute | Type | Description |
 |-----------|------|-------------|
@@ -220,7 +232,7 @@ If `tracesSampleRate` < 1.0, see the [AI sampling guide](../../sentry-setup-ai-m
 
 Link AI spans across turns into a chat-style timeline at **Explore > Conversations**.
 
-**Prerequisites:** `streamGenAiSpans: true` (SDK >=10.53.0) and `sendDefaultPii: true` must be set — Conversations reconstructs the chat from input/output attributes, so without PII capture the view will be empty.
+**Prerequisites:** `streamGenAiSpans` defaults to `true` (SDK >=10.61.0, so AI spans stream as standalone items) and genAI input/output capture enabled (on by default via `dataCollection`) — Conversations reconstructs the chat from input/output attributes, so without input/output capture the view will be empty.
 
 ```typescript
 import * as Sentry from "@sentry/node";
@@ -259,12 +271,12 @@ Sentry.setUser({ id: "user_123", email: "jane@example.com", username: "jane" });
 
 | Issue | Solution |
 |-------|----------|
-| No AI spans appearing | Verify `tracesSampleRate > 0`; check SDK >=10.53.0 |
+| No AI spans appearing | Verify `tracesSampleRate > 0`; check SDK >=10.61.0 |
 | Token counts missing in streams | Add `stream_options: { include_usage: true }` (OpenAI) |
 | Vercel AI spans not tracked | Add `experimental_telemetry: { isEnabled: true }` per call |
 | Browser OpenAI not traced | Use `Sentry.instrumentOpenAiClient()` - auto-instrumentation is server-only |
-| Prompts not captured | Set `sendDefaultPii: true`, or explicitly pass `recordInputs: true` / `recordOutputs: true` to the integration |
+| Prompts not captured | genAI capture is on by default; ensure you haven't set `dataCollection: { genAI: { inputs: false } }`, or pass `recordInputs: true` explicitly |
 | AI Agents Dashboard empty | Ensure traces are being sent; check DSN and `tracesSampleRate` |
 | Wrong cost calculations | Cached/reasoning tokens are subsets of totals, not additions |
-| Conversations view empty | Ensure `streamGenAiSpans: true`, `sendDefaultPii: true`, and a conversation ID is set via `Sentry.setConversationId()` |
+| Conversations view empty | Ensure `streamGenAiSpans` is enabled (default since SDK 10.61.0), genAI capture is on (default; not disabled via `dataCollection: { genAI: { inputs: false } }`), and a conversation ID is set via `Sentry.setConversationId()` |
 | User column shows "Unknown" | Call `Sentry.setUser()` once per request or session |

@@ -146,6 +146,10 @@ chain_of_thought_skips = [
 
 Inspect pre-built configuration presets in [`references/`](references/):
 - [`config.default.toml`](references/config.default.toml) – Full default configuration with all tunable parameters.
+- [`config.classifier.toml`](references/config.classifier.toml) – BERTClassifier refusal scorer paired with KL divergence.
+- [`config.emotions.toml`](references/config.emotions.toml) – Multi-objective emotion steering via DistilRoBERTa classification.
 - [`config.noslop.toml`](references/config.noslop.toml) – Writing refinement & AI slop suppression.
+- [`config.nosyco.toml`](references/config.nosyco.toml) – Sycophancy reduction preset.
 - [`config.nohumor.toml`](references/config.nohumor.toml) – Seriousness & tone alignment.
 - [`config.piqa.toml`](references/config.piqa.toml) – Benchmark optimization.
+- [`config.terse.toml`](references/config.terse.toml) – Hyper-terse response minimization paired with benchmark scoring.
